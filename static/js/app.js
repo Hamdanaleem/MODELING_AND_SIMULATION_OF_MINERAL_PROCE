@@ -226,6 +226,12 @@
         <div class="source-pill">R.P. King (2nd ed.) &middot; ${Components.escapeHtml(schema.section)}</div>
       </div>
 
+      <div class="mobile-jump-bar" aria-label="Quick section jump">
+        <button type="button" class="mobile-jump-btn is-active" data-jump="input-panel">Parameters</button>
+        <button type="button" class="mobile-jump-btn" data-jump="metrics-strip">KPIs &amp; Flow</button>
+        <button type="button" class="mobile-jump-btn" data-jump="tabs-section">Charts &amp; Data</button>
+      </div>
+
       <div id="banner-zone"></div>
 
       <div class="workbench-grid">
@@ -244,7 +250,7 @@
             <div class="schematic-svg-wrap" id="schematic-svg-wrap"></div>
           </div>
 
-          <div class="tabs-container">
+          <div class="tabs-container" id="tabs-section">
             <div class="tabs-bar">
               <div class="tabs-list" role="tablist">
                 <button class="tab-btn ${state.activeTab === "charts" ? "is-active" : ""}" role="tab" data-tab="charts">Performance Charts</button>
@@ -361,6 +367,29 @@
     document.querySelectorAll(".chart-png-btn").forEach((btn) => {
       btn.addEventListener("click", () => ChartEngine.exportPng(btn.dataset.chartId, btn.dataset.chartName));
     });
+
+    document.querySelectorAll(".mobile-jump-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mobile-jump-btn").forEach((b) => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        const target = document.getElementById(btn.dataset.jump);
+        if (target) {
+          const topbarH = document.querySelector(".topbar")?.offsetHeight || 60;
+          const y = target.getBoundingClientRect().top + window.scrollY - topbarH - 10;
+          window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+        }
+      });
+    });
+
+    inputPanel.querySelectorAll(".tooltip-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const wrap = btn.closest(".tooltip-wrap");
+        const wasOpen = wrap.classList.contains("is-open");
+        document.querySelectorAll(".tooltip-wrap.is-open").forEach((w) => w.classList.remove("is-open"));
+        if (!wasOpen) wrap.classList.add("is-open");
+      });
+    });
   }
 
   function navigate(route) {
@@ -405,6 +434,18 @@
     });
 
     document.getElementById("sidebar-backdrop").addEventListener("click", closeMobileSidebar);
+    const sbClose = document.getElementById("sidebar-close");
+    if (sbClose) sbClose.addEventListener("click", closeMobileSidebar);
+
+    document.addEventListener("click", () => {
+      document.querySelectorAll(".tooltip-wrap.is-open").forEach((w) => w.classList.remove("is-open"));
+    });
+
+    let resizeTimer = null;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => ChartEngine.resizeAll(), 140);
+    });
 
     document.getElementById("preset-select").addEventListener("change", (e) => {
       const pid = e.target.value;

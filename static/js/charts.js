@@ -42,15 +42,16 @@ const ChartEngine = (() => {
       traces.push(...baseTraces);
     }
 
+    const isNarrow = window.innerWidth <= 640;
     const layout = {
       paper_bgcolor: "rgba(0,0,0,0)",
       plot_bgcolor: "rgba(0,0,0,0)",
       font: {
         family: '"Inter", "Segoe UI", system-ui, sans-serif',
-        size: 12,
+        size: isNarrow ? 11 : 12,
         color: theme.text,
       },
-      margin: { l: 58, r: 20, t: 36, b: 48 },
+      margin: isNarrow ? { l: 46, r: 12, t: 32, b: 42 } : { l: 58, r: 20, t: 36, b: 48 },
       hovermode: "x unified",
       legend: {
         orientation: "h",
@@ -58,7 +59,7 @@ const ChartEngine = (() => {
         y: 1.02,
         xanchor: "left",
         x: 0,
-        font: { size: 11 },
+        font: { size: isNarrow ? 10 : 11 },
       },
       xaxis: {
         title: { text: spec.xTitle, standoff: 10 },
@@ -96,5 +97,12 @@ const ChartEngine = (() => {
       .finally(() => Plotly.relayout(el, { paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)" }));
   }
 
-  return { PALETTE, renderChart, exportPng };
+  function resizeAll() {
+    if (typeof Plotly === "undefined") return;
+    document.querySelectorAll(".chart-box").forEach((el) => {
+      if (el.data) Plotly.Plots.resize(el);
+    });
+  }
+
+  return { PALETTE, renderChart, exportPng, resizeAll };
 })();

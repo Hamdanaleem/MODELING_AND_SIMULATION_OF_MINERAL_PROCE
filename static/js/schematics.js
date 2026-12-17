@@ -5,8 +5,8 @@ const Schematics = (() => {
   const F = 'fill="var(--svg-fill)" stroke="var(--svg-stroke)" stroke-width="1.6"';
   const A = 'stroke="var(--svg-accent)" stroke-width="2" fill="none"';
   const SEC = 'stroke="var(--svg-secondary)" stroke-width="2" fill="none"';
-  const T1 = 'fill="var(--text-primary)" font-size="11.5" font-weight="600" font-family="Inter, Segoe UI, sans-serif"';
-  const T2 = 'fill="var(--text-muted)" font-size="10.2" font-family="JetBrains Mono, Consolas, monospace"';
+  const T1 = 'fill="var(--text-primary)" font-size="13" font-weight="600" font-family="Inter, Segoe UI, sans-serif"';
+  const T2 = 'fill="var(--text-muted)" font-size="11.2" font-family="JetBrains Mono, Consolas, monospace"';
 
   function arrowHeadDefs() {
     return `

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ModSim Lab — Mineral Processing Unit Simulators</title>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+  <script src="/static/vendor/plotly.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Navigation Rail -->
+    <aside id="sidebar" class="sidebar" aria-label="Unit Operations Navigation">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
+            <line x1="12" y1="22" x2="12" y2="12"></line>
+            <line x1="22" y1="8.5" x2="12" y2="12"></line>
+            <line x1="2" y1="8.5" x2="12" y2="12"></line>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">ModSim Lab</div>
+          <div class="brand-sub">R.P. King (2nd ed.)</div>
+        </div>
+      </div>
+
+      <nav class="nav-scroll">
+        <button class="nav-item nav-overview is-active" data-route="overview" id="nav-overview">
+          <span class="nav-label">Flowsheet Overview</span>
+          <span class="nav-meta">8 Units</span>
+        </button>
+
+        <div class="nav-group">
+          <div class="nav-group-title">Comminution</div>
+          <button class="nav-item" data-route="jaw_crusher" id="nav-jaw_crusher">
+            <span class="nav-label">Jaw Crusher</span>
+            <span class="nav-meta">Sec. 5.6.1</span>
+          </button>
+          <button class="nav-item" data-route="ball_mill" id="nav-ball_mill">
+            <span class="nav-label">Ball Mill</span>
+            <span class="nav-meta">Sec. 5.7.3</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-title">Classification</div>
+          <button class="nav-item" data-route="hydrocyclone" id="nav-hydrocyclone">
+            <span class="nav-label">Hydrocyclone</span>
+            <span class="nav-meta">Sec. 4.6.3</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-title">Separation</div>
+          <button class="nav-item" data-route="jig" id="nav-jig">
+            <span class="nav-label">Continuous Jig</span>
+            <span class="nav-meta">Sec. 7.3.4</span>
+          </button>
+          <button class="nav-item" data-route="shaking_table" id="nav-shaking_table">
+            <span class="nav-label">Shaking Table</span>
+            <span class="nav-meta">Sec. 7.4</span>
+          </button>
+          <button class="nav-item" data-route="drum_magnetic" id="nav-drum_magnetic">
+            <span class="nav-label">Drum Magnetic</span>
+            <span class="nav-meta">Sec. 8.5</span>
+          </button>
+          <button class="nav-item" data-route="whims" id="nav-whims">
+            <span class="nav-label">WHIMS</span>
+            <span class="nav-meta">Sec. 8.6</span>
+          </button>
+          <button class="nav-item" data-route="flotation" id="nav-flotation">
+            <span class="nav-label">Froth Flotation</span>
+            <span class="nav-meta">Sec. 9.8</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-dot-row">
+          <span class="status-dot" id="backend-status-dot"></span>
+          <span id="backend-status-text">Offline Python Engine Ready</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menu-toggle" class="icon-btn mobile-only" aria-label="Toggle navigation menu" aria-expanded="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div class="breadcrumb" id="topbar-breadcrumb">Flowsheet Overview</div>
+          <span id="loading-pill" class="loading-pill hidden" role="status" aria-live="polite">
+            <span class="spinner"></span> Solving...
+          </span>
+        </div>
+
+        <div class="topbar-actions">
+          <div id="machine-toolbar-actions" class="toolbar-group hidden">
+            <select id="preset-select" class="select-compact" aria-label="Load preset scenario"></select>
+            <button id="btn-save-baseline" class="btn btn-secondary" title="Save current inputs and results as baseline">Save Baseline</button>
+            <button id="btn-compare" class="btn btn-secondary" disabled title="Overlay saved baseline on charts and metrics">Compare: Off</button>
+            <button id="btn-reset" class="btn btn-secondary" title="Reset inputs to book defaults">Reset</button>
+            <button id="btn-export-csv" class="btn btn-secondary" title="Download data table as CSV">Export CSV</button>
+            <button id="btn-export-png" class="btn btn-secondary" title="Download primary chart as PNG">Export PNG</button>
+          </div>
+
+          <button id="btn-theme" class="btn btn-secondary theme-toggle" aria-label="Toggle light or dark theme">
+            <span id="theme-label">Dark Mode</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="workspace" class="workspace" tabindex="-1">
+        <!-- Rendered dynamically by app.js -->
+      </main>
+    </div>
+  </div>
+
+  <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/charts.js"></script>
+  <script src="/static/js/schematics.js"></script>
+  <script src="/static/js/schemas.js"></script>
+  <script src="/static/js/components.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
